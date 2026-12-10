@@ -15,9 +15,9 @@ export default function Dashboard() {
 
       {/* Page Header */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827' }}>แดชบอร์ด · สุรินทร์ ผ่องอินทรีย์</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827' }}>แดชบอร์ด · European Food Public Co., Ltd.</h1>
         <p style={{ fontSize: 13, color: '#6b7280', marginTop: 4 }}>
-          ผู้จัดจำหน่ายอาหารพรีเมียม EU + ไทย · ตลาดในประเทศไทย
+          ผู้ผลิตและจัดจำหน่ายขนมและเบเกอรีพรีเมียม · ตลาดในประเทศไทย
         </p>
       </div>
 

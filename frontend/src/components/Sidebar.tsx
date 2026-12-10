@@ -35,16 +35,11 @@ export default function Sidebar() {
     }}>
       {/* Brand */}
       <div style={{ padding: '24px 20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{
-            width: 36, height: 36, background: '#3d6b3f',
-            borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
-            <span style={{ color: 'white', fontWeight: 700, fontSize: 13 }}>สร</span>
-          </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <img src="/logo.svg" alt="EURO" style={{ height: 28, width: 'auto' }} />
           <div>
-            <p style={{ color: 'white', fontWeight: 600, fontSize: 14, lineHeight: 1.3 }}>สุรินทร์ ผ่องอินทรีย์</p>
-            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>ระบบจัดการขายส่ง</p>
+            <p style={{ color: 'white', fontWeight: 600, fontSize: 12, lineHeight: 1.3 }}>European Food Public Co., Ltd.</p>
+            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11 }}>ระบบจัดการขายส่ง</p>
           </div>
         </div>
       </div>

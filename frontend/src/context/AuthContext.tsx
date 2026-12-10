@@ -15,11 +15,11 @@ interface AuthContextValue {
 const DEMO_USERS: Record<string, { password: string; user: User }> = {
   admin: {
     password: 'admin123',
-    user: { name: 'สุรินทร์ ผ่องอินทรีย์', role: 'admin', email: 'surin@eurostock.th' },
+    user: { name: 'สุรินทร์ ผ่องอินทรีย์', role: 'admin', email: 'surin@eurofoodth.com' },
   },
   sales: {
     password: 'sales123',
-    user: { name: 'วิภา นิลกระจ่าง', role: 'sales', email: 'wipa@eurostock.th' },
+    user: { name: 'วิภา นิลกระจ่าง', role: 'sales', email: 'wipa@eurofoodth.com' },
   },
 }
 

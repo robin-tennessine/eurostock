@@ -49,14 +49,10 @@ export default function Login() {
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{
-            width: 64, height: 64, background: '#3d6b3f', borderRadius: 16,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            margin: '0 auto 16px', boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-          }}>
-            <span style={{ color: 'white', fontWeight: 700, fontSize: 22 }}>สร</span>
+          <div style={{ margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
+            <img src="/logo.svg" alt="EURO" style={{ height: 48, width: 'auto', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.4))' }} />
           </div>
-          <h1 style={{ color: 'white', fontSize: 20, fontWeight: 700, marginBottom: 4 }}>สุรินทร์ ผ่องอินทรีย์</h1>
+          <h1 style={{ color: 'white', fontSize: 20, fontWeight: 700, marginBottom: 4 }}>European Food Public Co., Ltd.</h1>
           <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>ระบบจัดการขายส่ง · เข้าสู่ระบบ</p>
         </div>
 
@@ -173,7 +169,7 @@ export default function Login() {
         </div>
 
         <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: 11, marginTop: 24 }}>
-          สุรินทร์ ผ่องอินทรีย์ © 2569 · Internal System
+          European Food Public Co., Ltd. © 2569 · Internal System
         </p>
       </div>
     </div>
