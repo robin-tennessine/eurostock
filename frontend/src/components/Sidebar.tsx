@@ -31,10 +31,10 @@ export default function Sidebar() {
             width: 36, height: 36, background: '#3d6b3f',
             borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center'
           }}>
-            <span style={{ color: 'white', fontWeight: 700, fontSize: 13 }}>ES</span>
+            <span style={{ color: 'white', fontWeight: 700, fontSize: 13 }}>สร</span>
           </div>
           <div>
-            <p style={{ color: 'white', fontWeight: 600, fontSize: 14, lineHeight: 1.3 }}>EuroStock</p>
+            <p style={{ color: 'white', fontWeight: 600, fontSize: 14, lineHeight: 1.3 }}>สุรินทร์ ผ่องอินทรีย์</p>
             <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>ระบบจัดการขายส่ง</p>
           </div>
         </div>
@@ -77,20 +77,11 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* User */}
-      <div style={{ padding: '16px 20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{
-            width: 32, height: 32, background: '#3d6b3f',
-            borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center'
-          }}>
-            <span style={{ color: 'white', fontSize: 11, fontWeight: 700 }}>LW</span>
-          </div>
-          <div>
-            <p style={{ color: 'white', fontSize: 13, fontWeight: 500 }}>Lukas Weber</p>
-            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11 }}>หัวหน้าห่วงโซ่เย็น · มิวนิค</p>
-          </div>
-        </div>
+      {/* Footer */}
+      <div style={{ padding: '12px 20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: 11, textAlign: 'center' }}>
+          สุรินทร์ ผ่องอินทรีย์ © 2569
+        </p>
       </div>
     </div>
   )
