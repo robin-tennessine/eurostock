@@ -2,7 +2,7 @@
 
 A full-stack internal tool built as a portfolio project, designed for **European Food Public Company Limited** (ผู้ผลิต EURO Custard Cake, Thailand).
 
-**Live Demo:** *(coming soon)*
+**Live Demo:** [eurostock-kappa.vercel.app](https://eurostock-kappa.vercel.app)
 
 ---
 

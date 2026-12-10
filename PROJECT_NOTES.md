@@ -184,7 +184,7 @@ eurostock/
 - [ ] **Cold Chain Logs page** — temperature tracking, compliance records
 - [ ] Wire LowStock page to real API (currently still mock data)
 - [ ] Role-based UI (admin vs sales — hide/show sections by role)
-- [ ] Deploy: backend → Railway, frontend → Vercel (so employers can see live demo)
+- [x] **Deployed** — backend: `https://eurostock-production.up.railway.app` · frontend: `https://eurostock-kappa.vercel.app`
 
 ---
 
