@@ -38,18 +38,43 @@ const statusStyle: Record<string, { bg: string; color: string }> = {
   'ยกเลิก': { bg: '#fee2e2', color: '#b91c1c' },
 }
 
-function KpiCard({ label, value, sub, icon: Icon, accent }: {
-  label: string; value: string; sub: string
+const periodLabel: Record<string, string> = {
+  MoM: 'เทียบเดือนก่อน (MoM)',
+  YoY: 'เทียบปีที่แล้ว (YoY)',
+  DoD: 'เทียบเมื่อวาน (DoD)',
+  WoW: 'เทียบสัปดาห์ก่อน (WoW)',
+}
+
+function KpiCard({ label, value, sub, badge, badgeColor, period, icon: Icon, accent }: {
+  label: string; value: string; sub: string; badge?: string
+  badgeColor?: 'green' | 'red' | 'yellow'; period?: 'MoM' | 'YoY' | 'DoD' | 'WoW'
   icon: React.ComponentType<{ size: number; color?: string }>; accent?: string
 }) {
+  const isGreen = badgeColor === 'green'
+  const isYellow = badgeColor === 'yellow'
+  const badgeBg = isGreen ? '#dcfce7' : isYellow ? '#fef9c3' : '#fee2e2'
+  const badgeText = isGreen ? '#15803d' : isYellow ? '#a16207' : '#b91c1c'
+
   return (
     <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
         <span style={{ fontSize: 11, fontWeight: 600, color: '#6b7280', letterSpacing: '0.07em', textTransform: 'uppercase' }}>{label}</span>
         <Icon size={18} color={accent ?? '#9ca3af'} />
       </div>
-      <p style={{ fontSize: 28, fontWeight: 700, color: '#111827', lineHeight: 1, marginBottom: 6 }}>{value}</p>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, marginBottom: 6 }}>
+        <p style={{ fontSize: 28, fontWeight: 700, color: '#111827', lineHeight: 1 }}>{value}</p>
+        {badge && (
+          <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 99, background: badgeBg, color: badgeText }}>
+            {badge}
+          </span>
+        )}
+      </div>
       <p style={{ fontSize: 12, color: '#6b7280' }}>{sub}</p>
+      {period && (
+        <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 4, borderTop: '1px solid #f3f4f6', paddingTop: 6 }}>
+          📅 {periodLabel[period]}
+        </p>
+      )}
     </div>
   )
 }
@@ -60,10 +85,10 @@ export default function SalesView() {
 
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
-        <KpiCard label="ยอดขายวันนี้" value="฿284,500" sub="เป้าหมาย ฿350,000 (81% ✅)" icon={TrendingUp} accent="#3d6b3f" />
-        <KpiCard label="ออร์เดอร์รอดำเนินการ" value="14 รายการ" sub="มูลค่ารวม ฿284,500" icon={Clock} accent="#e8a838" />
-        <KpiCard label="ลูกค้าทั้งหมด" value="47 ราย" sub="ลูกค้าใหม่เดือนนี้ 3 ราย" icon={Users} accent="#3b82f6" />
-        <KpiCard label="ออร์เดอร์เดือนนี้" value="103 รายการ" sub="เฉลี่ย ฿44,660 ต่อออร์เดอร์" icon={ShoppingCart} />
+        <KpiCard label="ยอดขายวันนี้ — THB" value="฿284,500" sub="เป้าหมาย ฿350,000 (81% ✅)" badge="+12%" badgeColor="green" period="DoD" icon={TrendingUp} accent="#3d6b3f" />
+        <KpiCard label="ออร์เดอร์รอดำเนินการ" value="14 รายการ" sub="มูลค่ารวม ฿284,500" badge="+3" badgeColor="yellow" period="WoW" icon={Clock} accent="#e8a838" />
+        <KpiCard label="ลูกค้าทั้งหมด" value="47 ราย" sub="ลูกค้าใหม่เดือนนี้ 3 ราย" badge="+3" badgeColor="green" period="MoM" icon={Users} accent="#3b82f6" />
+        <KpiCard label="ออร์เดอร์เดือนนี้" value="103 รายการ" sub="เฉลี่ย ฿44,660 ต่อออร์เดอร์" badge="+8%" badgeColor="green" period="MoM" icon={ShoppingCart} />
       </div>
 
       {/* Customer Pareto + Pipeline */}
@@ -72,12 +97,12 @@ export default function SalesView() {
         {/* Pareto Chart */}
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24 }}>
           <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827', marginBottom: 4 }}>Pareto ลูกค้า — 80/20</h2>
-          <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 16 }}>ลูกค้า Top 6 ทำรายได้ 91% ของยอดขายทั้งหมด</p>
+          <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 16 }}>ลูกค้า Top 6 ทำรายได้ 91% ของยอดขายทั้งหมด · หน่วย: บาท (THB) · MoM ธ.ค. 2567</p>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={topCustomers} margin={{ left: 0, right: 10 }}>
               <XAxis dataKey="name" tick={{ fontSize: 10, fill: '#6b7280', fontFamily: 'Sarabun' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={v => `฿${(v/1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={48} />
-              <Tooltip formatter={v => `฿${Number(v).toLocaleString()}`} contentStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
+              <Tooltip formatter={(v) => [`฿${Number(v).toLocaleString()} บาท (THB)`, 'รายได้']} contentStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
               <Bar dataKey="revenue" radius={[4, 4, 0, 0]}>
                 {topCustomers.map((_, i) => (
                   <Cell key={i} fill={i < 3 ? '#3d6b3f' : i < 6 ? '#82c785' : '#d1d5db'} />

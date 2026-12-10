@@ -60,10 +60,23 @@ const criticalStock = [
   { name: 'กาแฟดอยช้าง 250g', stock: 62, days: 5, unit: 'ถุง' },
 ]
 
-function KpiCard({ label, value, sub, badge, badgeColor, icon: Icon }: {
+const periodLabel: Record<string, string> = {
+  MoM: 'เทียบเดือนก่อน (MoM)',
+  YoY: 'เทียบปีที่แล้ว (YoY)',
+  DoD: 'เทียบเมื่อวาน (DoD)',
+  WoW: 'เทียบสัปดาห์ก่อน (WoW)',
+}
+
+function KpiCard({ label, value, sub, badge, badgeColor, period, icon: Icon }: {
   label: string; value: string; sub: string; badge?: string
-  badgeColor?: string; icon: React.ComponentType<{ size: number; color?: string }>
+  badgeColor?: 'green' | 'red' | 'yellow'; period?: 'MoM' | 'YoY' | 'DoD' | 'WoW'
+  icon: React.ComponentType<{ size: number; color?: string }>
 }) {
+  const isGreen = badgeColor === 'green'
+  const isYellow = badgeColor === 'yellow'
+  const badgeBg = isGreen ? '#dcfce7' : isYellow ? '#fef9c3' : '#fee2e2'
+  const badgeText = isGreen ? '#15803d' : isYellow ? '#a16207' : '#b91c1c'
+
   return (
     <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
@@ -72,9 +85,18 @@ function KpiCard({ label, value, sub, badge, badgeColor, icon: Icon }: {
       </div>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, marginBottom: 6 }}>
         <span style={{ fontSize: 28, fontWeight: 700, color: '#111827', lineHeight: 1 }}>{value}</span>
-        {badge && <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 99, background: badgeColor?.includes('green') ? '#dcfce7' : '#fee2e2', color: badgeColor?.includes('green') ? '#15803d' : '#b91c1c' }}>{badge}</span>}
+        {badge && (
+          <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 99, background: badgeBg, color: badgeText }}>
+            {badge}
+          </span>
+        )}
       </div>
       <p style={{ fontSize: 12, color: '#6b7280' }}>{sub}</p>
+      {period && (
+        <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 4, borderTop: '1px solid #f3f4f6', paddingTop: 6 }}>
+          📅 {periodLabel[period]}
+        </p>
+      )}
     </div>
   )
 }
@@ -87,25 +109,44 @@ export default function ManagementView() {
 
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
-        <KpiCard label="รายได้รวม (30 วัน)" value="฿4,590,000" sub="ตลาดไทยทั้งหมด" badge="+12.4%" badgeColor="green" icon={TrendingUp} />
-        <KpiCard label="กำไรขั้นต้น" value="32.6%" sub="EU avg 29% · TH avg 42%" badge="+1.8%" badgeColor="green" icon={TrendingUp} />
-        <KpiCard label="สต็อกวิกฤต" value="9 รายการ" sub="ต่ำกว่าบัฟเฟอร์ 7 วัน" badge="4 เร่งด่วน" badgeColor="red" icon={AlertTriangle} />
-        <KpiCard label="วันสต็อกคงเหลือ (DSI)" value="18 วัน" sub="เป้าหมาย: 21 วัน" badge="-3 วัน" badgeColor="red" icon={Clock} />
+        <KpiCard label="รายได้รวม — THB" value="฿4,590,000" sub="ยอดขายสุทธิในตลาดไทย เดือน ธ.ค. 2567" badge="+12.4%" badgeColor="green" period="MoM" icon={TrendingUp} />
+        <KpiCard label="กำไรขั้นต้น" value="32.6%" sub="EU เฉลี่ย 29% · ไทย เฉลี่ย 42%" badge="+1.8pp" badgeColor="green" period="MoM" icon={TrendingUp} />
+        <KpiCard label="สต็อกวิกฤต" value="9 รายการ" sub="ต่ำกว่าบัฟเฟอร์ 7 วัน (ห่วงโซ่เย็น)" badge="▲4 รายการ" badgeColor="red" period="WoW" icon={AlertTriangle} />
+        <KpiCard label="วันสต็อกคงเหลือ (DSI)" value="18 วัน" sub="เป้าหมาย 21 วัน · ต่ำกว่าเกณฑ์" badge="▼3 วัน" badgeColor="red" period="WoW" icon={Clock} />
       </div>
 
       {/* Forecast Chart + Pie */}
       <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 16 }}>
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24 }}>
           <div style={{ marginBottom: 16 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827' }}>แนวโน้มยอดขาย + พยากรณ์ 30 วัน</h2>
-            <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>ยอดขายจริง (เส้นทึบ) และพยากรณ์ Moving Average (เส้นประ) · ช่วงคริสต์มาส-ปีใหม่คาดว่าพุ่งสูง</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div>
+                <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827' }}>แนวโน้มยอดขาย + พยากรณ์ 30 วัน</h2>
+                <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>หน่วย: บาท (THB) · รายสัปดาห์ · ต.ค. – ม.ค. 2567/68</p>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end', fontSize: 11, color: '#6b7280' }}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <span style={{ display: 'inline-block', width: 20, borderTop: '2.5px solid #2d4a2f' }} /> ยอดขายจริง
+                </span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <span style={{ display: 'inline-block', width: 20, borderTop: '2px dashed #e8a838' }} /> พยากรณ์ (Moving Avg)
+                </span>
+              </div>
+            </div>
+            <div style={{ marginTop: 8, padding: '6px 10px', background: '#fef9c3', borderRadius: 6, fontSize: 11, color: '#a16207' }}>
+              📅 ข้อมูลจริง: 1 ต.ค. – 10 ธ.ค. 2567 &nbsp;|&nbsp; พยากรณ์: 17 ธ.ค. 2567 – 7 ม.ค. 2568 &nbsp;|&nbsp; คาดการณ์จาก Moving Average 4 สัปดาห์ · ปรับด้วย Seasonal Index ช่วงคริสต์มาส-ปีใหม่
+            </div>
           </div>
           <ResponsiveContainer width="100%" height={230}>
             <LineChart data={salesAndForecast} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" vertical={false} />
               <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#9ca3af', fontFamily: 'Sarabun' }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={thbFormat} tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} width={52} />
-              <Tooltip formatter={v => [`฿${Number(v).toLocaleString()}`, '']} contentStyle={{ borderRadius: 8, fontSize: 12, fontFamily: 'Sarabun' }} />
+              <Tooltip
+                formatter={(v, name) => [`฿${Number(v).toLocaleString()} บาท`, name === 'actual' ? 'ยอดขายจริง' : 'พยากรณ์']}
+                labelFormatter={label => `📅 สัปดาห์ ${label}`}
+                contentStyle={{ borderRadius: 8, fontSize: 12, fontFamily: 'Sarabun' }}
+              />
               <Line type="monotone" dataKey="actual" stroke="#2d4a2f" strokeWidth={2.5} dot={false} name="ยอดขายจริง" connectNulls={false} />
               <Line type="monotone" dataKey="forecast" stroke="#e8a838" strokeWidth={2} strokeDasharray="5 4" dot={false} name="พยากรณ์" connectNulls={false} />
               <Legend wrapperStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
@@ -115,14 +156,14 @@ export default function ManagementView() {
 
         {/* Revenue Split */}
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24 }}>
-          <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827', marginBottom: 4 }}>สัดส่วนรายได้</h2>
-          <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 12 }}>EU vs สินค้าไทย</p>
+          <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827', marginBottom: 4 }}>สัดส่วนรายได้ — THB</h2>
+          <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 12 }}>EU vs ไทย · เดือน ธ.ค. 2567 (MoM)</p>
           <ResponsiveContainer width="100%" height={160}>
             <PieChart>
               <Pie data={categoryRevenue} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={70} paddingAngle={2}>
                 {categoryRevenue.map((entry, i) => <Cell key={i} fill={entry.color} />)}
               </Pie>
-              <Tooltip formatter={v => `฿${Number(v).toLocaleString()}`} contentStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
+              <Tooltip formatter={v => `฿${Number(v).toLocaleString()} บาท (THB)`} contentStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
             </PieChart>
           </ResponsiveContainer>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
@@ -141,8 +182,8 @@ export default function ManagementView() {
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24 }}>
         <div style={{ marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
-            <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827' }}>ABC Analysis — สินค้าที่ทำรายได้</h2>
-            <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>A = 80% รายได้ · B = 15% · C = 5% · โฟกัสสินค้า A ให้มีสต็อกพอเสมอ</p>
+            <h2 style={{ fontSize: 15, fontWeight: 600, color: '#111827' }}>ABC Analysis — สินค้าที่ทำรายได้ (THB)</h2>
+            <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>หน่วย: บาท (THB) · ช่วง MoM ธ.ค. 2567 · A = 80% รายได้ · B = 15% · C = 5%</p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             {['A', 'B', 'C'].map(c => (
@@ -157,7 +198,7 @@ export default function ManagementView() {
             <BarChart data={abcProducts} layout="vertical" margin={{ left: 10, right: 20 }}>
               <XAxis type="number" tickFormatter={v => `฿${(v/1000).toFixed(0)}k`} tick={{ fontSize: 10, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
               <YAxis type="category" dataKey="name" tick={{ fontSize: 11, fill: '#374151', fontFamily: 'Sarabun' }} axisLine={false} tickLine={false} width={130} />
-              <Tooltip formatter={v => `฿${Number(v).toLocaleString()}`} contentStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
+              <Tooltip formatter={v => [`฿${Number(v).toLocaleString()} บาท (THB)`, 'รายได้ MoM']} contentStyle={{ fontSize: 12, fontFamily: 'Sarabun' }} />
               <Bar dataKey="revenue" radius={[0, 4, 4, 0]}>
                 {abcProducts.map((p, i) => (
                   <Cell key={i} fill={p.class === 'A' ? '#3d6b3f' : p.class === 'B' ? '#e8a838' : '#ef4444'} />
