@@ -3,9 +3,9 @@ import Sidebar from './Sidebar'
 
 export default function Layout() {
   return (
-    <div className="flex min-h-screen bg-[#f9faf2]">
+    <div style={{ display: 'flex', width: '100%', minHeight: '100vh' }}>
       <Sidebar />
-      <main className="ml-64 flex-1 p-8">
+      <main style={{ flex: 1, padding: '2rem', background: '#f9faf2', overflowY: 'auto', minWidth: 0 }}>
         <Outlet />
       </main>
     </div>

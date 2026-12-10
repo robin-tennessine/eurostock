@@ -1,8 +1,8 @@
 export default function LowStock() {
   return (
-    <div className="max-w-7xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900">LowStock</h1>
-      <p className="text-gray-500 mt-2">Coming soon.</p>
+    <div style={{ fontFamily: "'Sarabun', sans-serif" }}>
+      <h1 style={{ fontSize: 22, fontWeight: 700, color: '#111827' }}>แจ้งเตือนสต็อกต่ำ</h1>
+      <p style={{ color: '#6b7280', marginTop: 8 }}>กำลังพัฒนา...</p>
     </div>
   )
 }

@@ -2,49 +2,74 @@ import { LayoutDashboard, Package, AlertTriangle, ShoppingCart, Globe, Thermomet
 import { NavLink } from 'react-router-dom'
 
 const navItems = [
-  { label: 'Overview', icon: LayoutDashboard, to: '/' },
-  { label: 'Inventory & SKUs', icon: Package, to: '/inventory' },
-  { label: 'Low Stock Alerts', icon: AlertTriangle, to: '/low-stock', badge: 27 },
-  { label: 'Purchase Orders', icon: ShoppingCart, to: '/orders' },
-  { label: 'EU Origins & Hubs', icon: Globe, to: '/origins' },
-  { label: 'Cold-Chain Logs', icon: Thermometer, to: '/cold-chain' },
+  { label: 'ภาพรวม', icon: LayoutDashboard, to: '/' },
+  { label: 'สินค้าคงคลังและ SKU', icon: Package, to: '/inventory' },
+  { label: 'แจ้งเตือนสต็อกต่ำ', icon: AlertTriangle, to: '/low-stock', badge: 27 },
+  { label: 'คำสั่งซื้อ', icon: ShoppingCart, to: '/orders' },
+  { label: 'ต้นกำเนิด EU และศูนย์', icon: Globe, to: '/origins' },
+  { label: 'บันทึกห่วงโซ่เย็น', icon: Thermometer, to: '/cold-chain' },
 ]
 
 export default function Sidebar() {
   return (
-    <aside className="fixed top-0 left-0 h-screen w-64 bg-[#1a1a1a] flex flex-col z-10">
+    <div style={{
+      width: 256,
+      minWidth: 256,
+      background: '#1a1a1a',
+      display: 'flex',
+      flexDirection: 'column',
+      minHeight: '100vh',
+      position: 'sticky',
+      top: 0,
+      alignSelf: 'flex-start',
+      height: '100vh',
+    }}>
       {/* Brand */}
-      <div className="px-6 py-6 border-b border-white/10">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 bg-[#3d6b3f] rounded-lg flex items-center justify-center">
-            <span className="text-white font-bold text-sm">EG</span>
+      <div style={{ padding: '24px 20px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{
+            width: 36, height: 36, background: '#3d6b3f',
+            borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>
+            <span style={{ color: 'white', fontWeight: 700, fontSize: 13 }}>ES</span>
           </div>
           <div>
-            <p className="text-white font-semibold text-sm leading-tight">EuroGastron</p>
-            <p className="text-white/50 text-xs">Wholesale Operations</p>
+            <p style={{ color: 'white', fontWeight: 600, fontSize: 14, lineHeight: 1.3 }}>EuroStock</p>
+            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 12 }}>ระบบจัดการขายส่ง</p>
           </div>
         </div>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-1">
+      <nav style={{ flex: 1, padding: '12px 10px' }}>
         {navItems.map(({ label, icon: Icon, to, badge }) => (
           <NavLink
             key={to}
             to={to}
             end={to === '/'}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${
-                isActive
-                  ? 'bg-[#3d6b3f] text-white font-medium'
-                  : 'text-white/60 hover:text-white hover:bg-white/8'
-              }`
-            }
+            style={({ isActive }) => ({
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '10px 12px',
+              borderRadius: 8,
+              fontSize: 14,
+              textDecoration: 'none',
+              marginBottom: 2,
+              color: isActive ? 'white' : 'rgba(255,255,255,0.6)',
+              background: isActive ? '#3d6b3f' : 'transparent',
+              fontWeight: isActive ? 600 : 400,
+              transition: 'all 0.15s',
+            })}
           >
             <Icon size={18} />
-            <span className="flex-1">{label}</span>
+            <span style={{ flex: 1 }}>{label}</span>
             {badge && (
-              <span className="bg-[#e8a838] text-black text-xs font-bold px-2 py-0.5 rounded-full">
+              <span style={{
+                background: '#e8a838', color: '#000',
+                fontSize: 11, fontWeight: 700,
+                padding: '1px 7px', borderRadius: 99,
+              }}>
                 {badge}
               </span>
             )}
@@ -53,17 +78,20 @@ export default function Sidebar() {
       </nav>
 
       {/* User */}
-      <div className="px-4 py-4 border-t border-white/10">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-[#3d6b3f] rounded-full flex items-center justify-center">
-            <span className="text-white text-xs font-bold">LW</span>
+      <div style={{ padding: '16px 20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{
+            width: 32, height: 32, background: '#3d6b3f',
+            borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center'
+          }}>
+            <span style={{ color: 'white', fontSize: 11, fontWeight: 700 }}>LW</span>
           </div>
           <div>
-            <p className="text-white text-sm font-medium">Lukas Weber</p>
-            <p className="text-white/50 text-xs">Cold-Chain Lead · Munich</p>
+            <p style={{ color: 'white', fontSize: 13, fontWeight: 500 }}>Lukas Weber</p>
+            <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 11 }}>หัวหน้าห่วงโซ่เย็น · มิวนิค</p>
           </div>
         </div>
       </div>
-    </aside>
+    </div>
   )
 }
