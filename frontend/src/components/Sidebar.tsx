@@ -1,5 +1,6 @@
-import { LayoutDashboard, Package, AlertTriangle, ShoppingCart, Globe, Thermometer } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { LayoutDashboard, Package, AlertTriangle, ShoppingCart, Globe, Thermometer, LogOut } from 'lucide-react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
 
 const navItems = [
   { label: 'ภาพรวม', icon: LayoutDashboard, to: '/' },
@@ -11,6 +12,14 @@ const navItems = [
 ]
 
 export default function Sidebar() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate('/login')
+  }
+
   return (
     <div style={{
       width: 256,
@@ -77,11 +86,28 @@ export default function Sidebar() {
         ))}
       </nav>
 
-      {/* Footer */}
-      <div style={{ padding: '12px 20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-        <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: 11, textAlign: 'center' }}>
-          สุรินทร์ ผ่องอินทรีย์ © 2569
-        </p>
+      {/* User + Logout */}
+      <div style={{ padding: '12px 14px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+        {user && (
+          <div style={{ marginBottom: 10, padding: '8px 10px', background: 'rgba(255,255,255,0.06)', borderRadius: 8 }}>
+            <p style={{ color: 'white', fontSize: 13, fontWeight: 600, lineHeight: 1.3 }}>{user.name}</p>
+            <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 11, marginTop: 2 }}>
+              {user.role === 'admin' ? '📊 ฝ่ายบริหาร' : '🛒 ฝ่ายขาย'} · {user.email}
+            </p>
+          </div>
+        )}
+        <button
+          onClick={handleLogout}
+          style={{
+            width: '100%', display: 'flex', alignItems: 'center', gap: 8,
+            padding: '8px 10px', background: 'none', border: '1px solid rgba(255,255,255,0.1)',
+            borderRadius: 8, cursor: 'pointer', color: 'rgba(255,255,255,0.5)',
+            fontSize: 13, fontFamily: "'Sarabun', sans-serif", transition: 'all 0.15s',
+          }}
+        >
+          <LogOut size={15} />
+          ออกจากระบบ
+        </button>
       </div>
     </div>
   )
