@@ -31,7 +31,7 @@ export default function Dashboard() {
               display: 'flex', flexDirection: 'column', alignItems: 'flex-start',
               padding: '10px 20px', borderRadius: 10, border: 'none', cursor: 'pointer',
               background: active === tab.id ? '#2d4a2f' : '#fff',
-              border: `1px solid ${active === tab.id ? '#2d4a2f' : '#e5e7eb'}`,
+              borderColor: active === tab.id ? '#2d4a2f' : '#e5e7eb',
               transition: 'all 0.15s',
             }}
           >

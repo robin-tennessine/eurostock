@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Package, TrendingUp, AlertTriangle, Clock } from 'lucide-react'
+import { TrendingUp, AlertTriangle, Clock } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Cell, Legend, PieChart, Pie
