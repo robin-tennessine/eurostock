@@ -18,19 +18,17 @@ export default function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    setTimeout(() => {
-      const result = login(username, password)
-      if (result.success) {
-        navigate('/')
-      } else {
-        setError(result.error ?? 'เกิดข้อผิดพลาด')
-      }
-      setLoading(false)
-    }, 600)
+    const result = await login(username, password)
+    if (result.success) {
+      navigate('/')
+    } else {
+      setError(result.error ?? 'เกิดข้อผิดพลาด')
+    }
+    setLoading(false)
   }
 
   function fillDemo(u: string, p: string) {

@@ -1,8 +1,10 @@
+import { useState, useEffect } from 'react'
 import { Package, TrendingUp, AlertTriangle, Clock } from 'lucide-react'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Cell, Legend, PieChart, Pie
 } from 'recharts'
+import api from '../api/client'
 
 // Sales + 30-day forecast (moving average trend)
 const salesAndForecast = [
@@ -104,14 +106,29 @@ function KpiCard({ label, value, sub, badge, badgeColor, period, icon: Icon }: {
 const thbFormat = (v: number) => `฿${(v / 1000).toFixed(0)}k`
 
 export default function ManagementView() {
+  const [summary, setSummary] = useState<{
+    total_revenue: number
+    low_stock_count: number
+    total_orders: number
+    pending_orders: number
+    total_products: number
+  } | null>(null)
+
+  useEffect(() => {
+    api.get('/api/dashboard/summary').then(r => setSummary(r.data)).catch(() => {})
+  }, [])
+
+  const revenue = summary ? `฿${summary.total_revenue.toLocaleString()}` : '...'
+  const lowStock = summary ? `${summary.low_stock_count} รายการ` : '...'
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
-        <KpiCard label="รายได้รวม — THB" value="฿4,590,000" sub="ยอดขายสุทธิในตลาดไทย เดือน ธ.ค. 2567" badge="+12.4%" badgeColor="green" period="MoM" icon={TrendingUp} />
+        <KpiCard label="รายได้รวม — THB" value={revenue} sub="ยอดขายจากออร์เดอร์ที่จัดส่งแล้ว" badge="+12.4%" badgeColor="green" period="MoM" icon={TrendingUp} />
         <KpiCard label="กำไรขั้นต้น" value="32.6%" sub="EU เฉลี่ย 29% · ไทย เฉลี่ย 42%" badge="+1.8pp" badgeColor="green" period="MoM" icon={TrendingUp} />
-        <KpiCard label="สต็อกวิกฤต" value="9 รายการ" sub="ต่ำกว่าบัฟเฟอร์ 7 วัน (ห่วงโซ่เย็น)" badge="▲4 รายการ" badgeColor="red" period="WoW" icon={AlertTriangle} />
+        <KpiCard label="สต็อกวิกฤต" value={lowStock} sub="สินค้าต่ำกว่าขั้นต่ำ" badge="▲4 รายการ" badgeColor="red" period="WoW" icon={AlertTriangle} />
         <KpiCard label="วันสต็อกคงเหลือ (DSI)" value="18 วัน" sub="เป้าหมาย 21 วัน · ต่ำกว่าเกณฑ์" badge="▼3 วัน" badgeColor="red" period="WoW" icon={Clock} />
       </div>
 

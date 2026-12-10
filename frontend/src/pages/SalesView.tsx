@@ -1,5 +1,7 @@
+import { useState, useEffect } from 'react'
 import { ShoppingCart, Users, TrendingUp, Clock } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
+import api from '../api/client'
 
 const topCustomers = [
   { name: 'Tops Supermarket', type: 'ซูเปอร์มาร์เก็ต', revenue: 1240000, orders: 48, pct: 27 },
@@ -80,15 +82,23 @@ function KpiCard({ label, value, sub, badge, badgeColor, period, icon: Icon, acc
 }
 
 export default function SalesView() {
+  const [summary, setSummary] = useState<{
+    total_revenue: number; pending_orders: number; total_orders: number
+  } | null>(null)
+
+  useEffect(() => {
+    api.get('/api/dashboard/summary').then(r => setSummary(r.data)).catch(() => {})
+  }, [])
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
 
       {/* KPIs */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
-        <KpiCard label="ยอดขายวันนี้ — THB" value="฿284,500" sub="เป้าหมาย ฿350,000 (81% ✅)" badge="+12%" badgeColor="green" period="DoD" icon={TrendingUp} accent="#3d6b3f" />
-        <KpiCard label="ออร์เดอร์รอดำเนินการ" value="14 รายการ" sub="มูลค่ารวม ฿284,500" badge="+3" badgeColor="yellow" period="WoW" icon={Clock} accent="#e8a838" />
-        <KpiCard label="ลูกค้าทั้งหมด" value="47 ราย" sub="ลูกค้าใหม่เดือนนี้ 3 ราย" badge="+3" badgeColor="green" period="MoM" icon={Users} accent="#3b82f6" />
-        <KpiCard label="ออร์เดอร์เดือนนี้" value="103 รายการ" sub="เฉลี่ย ฿44,660 ต่อออร์เดอร์" badge="+8%" badgeColor="green" period="MoM" icon={ShoppingCart} />
+        <KpiCard label="รายได้รวม — THB" value={summary ? `฿${summary.total_revenue.toLocaleString()}` : '...'} sub="จากออร์เดอร์ที่จัดส่งแล้ว" badge="+12%" badgeColor="green" period="MoM" icon={TrendingUp} accent="#3d6b3f" />
+        <KpiCard label="ออร์เดอร์รอดำเนินการ" value={summary ? `${summary.pending_orders} รายการ` : '...'} sub="รอยืนยันหรือจัดส่ง" badge="+3" badgeColor="yellow" period="WoW" icon={Clock} accent="#e8a838" />
+        <KpiCard label="ออร์เดอร์ทั้งหมด" value={summary ? `${summary.total_orders} รายการ` : '...'} sub="ทุกสถานะในระบบ" badge="+8%" badgeColor="green" period="MoM" icon={ShoppingCart} accent="#3b82f6" />
+        <KpiCard label="ลูกค้าทั้งหมด" value="6 ราย" sub="ลูกค้าที่ใช้งานอยู่" badge="+1" badgeColor="green" period="MoM" icon={Users} />
       </div>
 
       {/* Customer Pareto + Pipeline */}

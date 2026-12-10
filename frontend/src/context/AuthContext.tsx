@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import api from '../api/client'
 
 interface User {
   name: string
@@ -8,19 +9,8 @@ interface User {
 
 interface AuthContextValue {
   user: User | null
-  login: (username: string, password: string) => { success: boolean; error?: string }
+  login: (username: string, password: string) => Promise<{ success: boolean; error?: string }>
   logout: () => void
-}
-
-const DEMO_USERS: Record<string, { password: string; user: User }> = {
-  admin: {
-    password: 'admin123',
-    user: { name: 'สุรินทร์ ผ่องอินทรีย์', role: 'admin', email: 'surin@eurofoodth.com' },
-  },
-  sales: {
-    password: 'sales123',
-    user: { name: 'วิภา นิลกระจ่าง', role: 'sales', email: 'wipa@eurofoodth.com' },
-  },
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -36,15 +26,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     else localStorage.removeItem('eurostock_user')
   }, [user])
 
-  function login(username: string, password: string) {
-    const match = DEMO_USERS[username.toLowerCase()]
-    if (!match) return { success: false, error: 'ไม่พบชื่อผู้ใช้งาน' }
-    if (match.password !== password) return { success: false, error: 'รหัสผ่านไม่ถูกต้อง' }
-    setUser(match.user)
-    return { success: true }
+  async function login(username: string, password: string) {
+    try {
+      const res = await api.post('/api/auth/login', { username, password })
+      const { access_token, role, name } = res.data
+      localStorage.setItem('eurostock_token', access_token)
+      setUser({ name, role, email: username })
+      return { success: true }
+    } catch (err: any) {
+      const msg = err.response?.data?.detail ?? 'เกิดข้อผิดพลาด กรุณาลองใหม่'
+      return { success: false, error: msg }
+    }
   }
 
   function logout() {
+    localStorage.removeItem('eurostock_token')
     setUser(null)
   }
 

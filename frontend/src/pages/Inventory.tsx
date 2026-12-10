@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Search, Filter, Package, TrendingUp, AlertTriangle, Clock } from 'lucide-react'
+import api from '../api/client'
 
 type ABCClass = 'A' | 'B' | 'C'
 type StockStatus = 'ปกติ' | 'ต่ำ' | 'วิกฤต' | 'หมด'
@@ -80,13 +81,56 @@ function StockBar({ stock, minLevel }: { stock: number; minLevel: number }) {
   )
 }
 
+const originFlag: Record<string, string> = {
+  'อิตาลี': '🇮🇹 อิตาลี', 'ฝรั่งเศส': '🇫🇷 ฝรั่งเศส', 'เบลเยียม': '🇧🇪 เบลเยียม',
+  'เยอรมนี': '🇩🇪 เยอรมนี', 'สวิตเซอร์แลนด์': '🇨🇭 สวิตเซอร์แลนด์', 'เดนมาร์ก': '🇩🇰 เดนมาร์ก',
+  'ไทย': '🇹🇭 ไทย',
+}
+
+function assignABC(revenue: number, allRevenues: number[]): ABCClass {
+  const sorted = [...allRevenues].sort((a, b) => b - a)
+  const total = sorted.reduce((s, v) => s + v, 0)
+  let cum = 0
+  for (const v of sorted) {
+    cum += v
+    if (v === revenue) return cum / total <= 0.8 ? 'A' : cum / total <= 0.95 ? 'B' : 'C'
+  }
+  return 'C'
+}
+
 export default function Inventory() {
+  const [apiProducts, setApiProducts] = useState<Product[]>([])
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('ทั้งหมด')
   const [origin, setOrigin] = useState('ทั้งหมด')
   const [abcFilter, setAbcFilter] = useState<'ทั้งหมด' | ABCClass>('ทั้งหมด')
 
-  const filtered = products.filter(p => {
+  useEffect(() => {
+    api.get('/api/products').then(r => {
+      const raw = r.data
+      const revenues = raw.map((p: any) => p.sell_price * p.stock_quantity)
+      const mapped: Product[] = raw.map((p: any) => ({
+        sku: p.sku,
+        name: p.name,
+        nameTh: p.name,
+        category: p.category ?? 'อื่นๆ',
+        origin: originFlag[p.origin_country] ?? p.origin_country,
+        stock: Math.round(p.stock_quantity),
+        minLevel: Math.round(p.min_stock_level),
+        sellPrice: p.sell_price,
+        costPrice: p.cost_price,
+        abc: assignABC(p.sell_price * p.stock_quantity, revenues),
+        expiryDate: p.expiry_date ? p.expiry_date.split('T')[0] : '2099-01-01',
+        unit: p.unit ?? 'หน่วย',
+      }))
+      setApiProducts(mapped)
+    }).catch(() => {}).finally(() => setLoading(false))
+  }, [])
+
+  const displayProducts = apiProducts.length > 0 ? apiProducts : products
+
+  const filtered = displayProducts.filter(p => {
     const matchSearch = p.nameTh.includes(search) || p.name.toLowerCase().includes(search.toLowerCase()) || p.sku.includes(search)
     const matchCat = category === 'ทั้งหมด' || p.category === category
     const matchOrigin = origin === 'ทั้งหมด' || p.origin.includes(origin.replace(/🇮🇹|🇫🇷|🇧🇪|🇩🇪|🇨🇭|🇩🇰|🇹🇭/g, '').trim())
@@ -97,7 +141,7 @@ export default function Inventory() {
   const totalValue = filtered.reduce((s, p) => s + p.stock * p.sellPrice, 0)
   const lowCount = filtered.filter(p => getStatus(p.stock, p.minLevel) !== 'ปกติ').length
   const expiringCount = filtered.filter(p => getDaysToExpiry(p.expiryDate) <= 120).length
-  const abcCounts = { A: products.filter(p => p.abc === 'A').length, B: products.filter(p => p.abc === 'B').length, C: products.filter(p => p.abc === 'C').length }
+  const abcCounts = { A: displayProducts.filter(p => p.abc === 'A').length, B: displayProducts.filter(p => p.abc === 'B').length, C: displayProducts.filter(p => p.abc === 'C').length }
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, fontFamily: "'Sarabun', sans-serif" }}>
@@ -111,7 +155,7 @@ export default function Inventory() {
       {/* KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
         {[
-          { label: 'SKU ทั้งหมด', value: `${products.length} รายการ`, sub: `กำลังแสดง ${filtered.length} รายการ`, icon: Package, color: '#3b82f6' },
+          { label: 'SKU ทั้งหมด', value: loading ? '...' : `${displayProducts.length} รายการ`, sub: `กำลังแสดง ${filtered.length} รายการ`, icon: Package, color: '#3b82f6' },
           { label: 'มูลค่าสต็อก — THB', value: `฿${totalValue.toLocaleString()}`, sub: 'ราคาขายรวมทั้งหมด', icon: TrendingUp, color: '#3d6b3f' },
           { label: 'ต้องการดูแล', value: `${lowCount} รายการ`, sub: 'ต่ำ / วิกฤต / หมดสต็อก', icon: AlertTriangle, color: '#e8a838' },
           { label: 'ใกล้หมดอายุ (120 วัน)', value: `${expiringCount} รายการ`, sub: 'ต้องวางแผนหมุนเวียน', icon: Clock, color: '#ef4444' },
