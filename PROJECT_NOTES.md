@@ -163,34 +163,39 @@ eurostock/
 - [x] Frontend: scaffolded (React + TS + Vite 8), all dependencies installed
 - [x] **Branding**: EURO logo (blue/gold), European Food Public Co., Ltd. throughout
 - [x] **Login page**: Thai UI, demo accounts (admin/sales), show/hide password
-- [x] **Auth**: AuthContext with localStorage, ProtectedRoute, logout in sidebar
+- [x] **Auth**: AuthContext with localStorage, ProtectedRoute, logout in sidebar — switched to HTTPBearer (no python-multipart needed)
 - [x] **Dashboard (ฝ่ายบริหาร)**: Revenue KPIs (MoM/WoW), forecast chart, ABC analysis, margin pie chart
 - [x] **Dashboard (ฝ่ายขาย)**: Pareto 80/20, order pipeline, recent orders, product alternatives
 - [x] **Inventory/SKU page**: 15 SKUs, search/filter, ABC badges, stock progress bars, expiry warnings
 - [x] **Low Stock Alerts**: 8 alerts sorted by severity + ABC, DSI calculation, reorder recommendations
 - [x] Period comparison labels (DoD/MoM/WoW) on all KPI cards
 - [x] THB unit labels on all charts and tooltips
-- [x] Git initialized, all changes committed
+- [x] **Supabase PostgreSQL connected** — DATABASE_URL (port 6543, pgbouncer) + DIRECT_URL (port 5432, migrations)
+- [x] **Alembic migrations run** — all 6 tables created in Supabase
+- [x] **Database seeded** — 3 users, 8 suppliers, 15 products, 6 customers, 8 orders
+- [x] **Backend running** — FastAPI on port 8000, JWT auth tested and working via Swagger UI
+- [x] **Frontend wired to real API** — ManagementView, SalesView, Inventory all fetch live data
+- [x] **GitHub** — pushed to `https://github.com/robin-tennessine/eurostock` (private repo, share link personally)
+- [x] **README.md** — full project description, tech stack, DA concepts table, demo accounts, running instructions
 
 ### Pending ⏳
-- [ ] **Orders page** — full order table, status filters, order detail
+- [ ] **Orders page** — full order table, status filters, order detail view
 - [ ] **EU Origins & Hubs page** — supplier map, origin breakdown, lead time chart
 - [ ] **Cold Chain Logs page** — temperature tracking, compliance records
-- [ ] Connect Supabase PostgreSQL (create `.env`, run Alembic migrations)
-- [ ] Seed database with real product data
-- [ ] Wire frontend API calls (replace mock data with real backend)
+- [ ] Wire LowStock page to real API (currently still mock data)
 - [ ] Role-based UI (admin vs sales — hide/show sections by role)
-- [ ] Deploy: backend (Railway or Render) + frontend (Vercel)
-- [ ] Push to GitHub for employer sharing
+- [ ] Deploy: backend → Railway, frontend → Vercel (so employers can see live demo)
 
 ---
 
 ## 8. Demo Accounts
 
-| Username | Password | Role | Name |
+| Username (email) | Password | Role | Name |
 |---|---|---|---|
-| `admin` | `admin123` | ฝ่ายบริหาร | สุรินทร์ ผ่องอินทรีย์ |
-| `sales` | `sales123` | ฝ่ายขาย | วิภา นิลกระจ่าง |
+| `surin@eurofoodth.com` | `admin123` | ฝ่ายบริหาร | สุรินทร์ ผ่องอินทรีย์ |
+| `wipa@eurofoodth.com` | `sales123` | ฝ่ายขาย | วิภา นิลกระจ่าง |
+
+> Login accepts email as username — the login form sends `username` field but backend matches against `users.email`
 
 ---
 
@@ -226,6 +231,11 @@ npm run dev
 - **ABC Classification**: A = top 80% revenue SKUs, B = next 15%, C = bottom 5%
 - Backend runs on port `8000`, frontend on `5173` — CORS configured for local dev
 - `.env` is gitignored — use `.env.example` as template
+- **psycopg2 driver**: must use `postgresql+psycopg2://` prefix — SQLAlchemy 2.x defaults to psycopg3 which is not installed
+- **pgbouncer param**: strip `?pgbouncer=true` from URL in `database.py` — SQLAlchemy doesn't support it
+- **Two Supabase URLs needed**: DIRECT_URL (port 5432, session mode) for Alembic; DATABASE_URL (port 6543, pgbouncer) for app
+- **HTTPBearer** used instead of OAuth2PasswordBearer — avoids python-multipart dependency and shows clean token field in Swagger UI
+- **Login on Login.tsx** uses `admin` / `sales` as quick-fill username in demoAccounts array, but actual DB login requires full email
 
 ---
 

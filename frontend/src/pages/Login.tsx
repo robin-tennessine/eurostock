@@ -4,8 +4,8 @@ import { useAuth } from '../context/AuthContext'
 import { Eye, EyeOff, LogIn } from 'lucide-react'
 
 const demoAccounts = [
-  { username: 'admin', password: 'admin123', role: 'ฝ่ายบริหาร', desc: 'เข้าถึงได้ทุกส่วน' },
-  { username: 'sales', password: 'sales123', role: 'ฝ่ายขาย', desc: 'ออร์เดอร์ · ลูกค้า · สต็อก' },
+  { username: 'surin@eurofoodth.com', password: 'admin123', role: 'ฝ่ายบริหาร', desc: 'เข้าถึงได้ทุกส่วน' },
+  { username: 'wipa@eurofoodth.com', password: 'sales123', role: 'ฝ่ายขาย', desc: 'ออร์เดอร์ · ลูกค้า · สต็อก' },
 ]
 
 export default function Login() {
