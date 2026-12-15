@@ -2,11 +2,17 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { Eye, EyeOff, LogIn } from 'lucide-react'
+import { Eye, EyeOff, LogIn, Shield, BarChart2, Package } from 'lucide-react'
 
 const demoAccounts = [
   { username: 'surin@eurofoodth.com', password: 'admin123', role: 'ฝ่ายบริหาร', desc: 'เข้าถึงได้ทุกส่วน' },
   { username: 'wipa@eurofoodth.com', password: 'sales123', role: 'ฝ่ายขาย', desc: 'ออร์เดอร์ · ลูกค้า · สต็อก' },
+]
+
+const features = [
+  { icon: BarChart2, label: 'Dashboard ฝ่ายบริหาร', desc: 'KPI · พยากรณ์ · ABC Analysis' },
+  { icon: Package, label: 'จัดการสินค้าคงคลัง', desc: '15 SKU · แจ้งเตือนสต็อกต่ำ · DSI' },
+  { icon: Shield, label: 'ระบบรักษาความปลอดภัย', desc: 'JWT Authentication · Role-based access' },
 ]
 
 export default function Login() {
@@ -27,7 +33,7 @@ export default function Login() {
     if (result.success) {
       navigate('/')
     } else {
-      setError(result.error ?? 'เกิดข้อผิดพลาด')
+      setError(result.error ?? 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง')
     }
     setLoading(false)
   }
@@ -40,42 +46,119 @@ export default function Login() {
 
   return (
     <div style={{
-      minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      background: 'linear-gradient(135deg, #1a2e1b 0%, #2d4a2f 60%, #1a2e1b 100%)',
-      fontFamily: "'Sarabun', sans-serif", padding: 20,
+      minHeight: '100vh',
+      display: 'flex',
+      fontFamily: "'Sarabun', sans-serif",
+      background: '#F3F4F6',
     }}>
-      <div style={{ width: '100%', maxWidth: 420 }}>
+      {/* ── Left panel: branding ── */}
+      <div style={{
+        width: '45%',
+        minHeight: '100vh',
+        background: 'linear-gradient(160deg, #1E293B 0%, #0F172A 100%)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '48px 48px',
+        position: 'relative',
+        overflow: 'hidden',
+      }}>
+        {/* Background decorative circles */}
+        <div style={{
+          position: 'absolute', top: -80, right: -80,
+          width: 300, height: 300, borderRadius: '50%',
+          background: 'rgba(220,38,38,0.08)', pointerEvents: 'none',
+        }} />
+        <div style={{
+          position: 'absolute', bottom: -60, left: -60,
+          width: 240, height: 240, borderRadius: '50%',
+          background: 'rgba(220,38,38,0.06)', pointerEvents: 'none',
+        }} />
 
-        {/* Logo */}
-        <div style={{ textAlign: 'center', marginBottom: 32 }}>
-          <div style={{ margin: '0 auto 16px', display: 'flex', justifyContent: 'center' }}>
-            <img src="/logo.svg" alt="EURO" style={{ height: 48, width: 'auto', filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.4))' }} />
-          </div>
-          <h1 style={{ color: 'white', fontSize: 20, fontWeight: 700, marginBottom: 4 }}>European Food Public Co., Ltd.</h1>
-          <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: 13 }}>ระบบจัดการขายส่ง · เข้าสู่ระบบ</p>
+        {/* Top: logo + company */}
+        <div>
+          <img src="/logo.svg" alt="EURO" style={{ height: 44, width: 'auto', marginBottom: 24 }} />
+          <h1 style={{ color: '#fff', fontSize: 22, fontWeight: 700, lineHeight: 1.4, margin: 0 }}>
+            European Food<br />Public Co., Ltd.
+          </h1>
+          <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: 13, marginTop: 8 }}>
+            ระบบจัดการขายส่งภายใน · Internal Stock System
+          </p>
+          {/* Red accent line */}
+          <div style={{ width: 48, height: 3, background: '#DC2626', borderRadius: 2, marginTop: 20 }} />
         </div>
 
-        {/* Card */}
-        <div style={{ background: '#fff', borderRadius: 16, padding: 32, boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
+        {/* Middle: feature list */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          {features.map(({ icon: Icon, label, desc }) => (
+            <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 14 }}>
+              <div style={{
+                width: 38, height: 38, borderRadius: 10,
+                background: 'rgba(220,38,38,0.15)',
+                border: '1px solid rgba(220,38,38,0.25)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                flexShrink: 0,
+              }}>
+                <Icon size={18} color="#F87171" />
+              </div>
+              <div>
+                <p style={{ color: '#fff', fontSize: 14, fontWeight: 600, margin: 0 }}>{label}</p>
+                <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 12, marginTop: 2 }}>{desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* Bottom: copyright */}
+        <p style={{ color: 'rgba(255,255,255,0.2)', fontSize: 11, margin: 0 }}>
+          European Food Public Co., Ltd. © 2569 · Internal Use Only
+        </p>
+      </div>
+
+      {/* ── Right panel: form ── */}
+      <div style={{
+        flex: 1,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '40px 32px',
+        background: '#fff',
+      }}>
+        <div style={{ width: '100%', maxWidth: 400 }}>
+
+          {/* Heading */}
+          <div style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: 26, fontWeight: 700, color: '#111827', margin: 0 }}>
+              เข้าสู่ระบบ
+            </h2>
+            <p style={{ color: '#6B7280', fontSize: 14, marginTop: 6 }}>
+              กรุณากรอกข้อมูลเพื่อเข้าใช้งานระบบ
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
 
             {/* Username */}
             <div>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                ชื่อผู้ใช้งาน
+                ชื่อผู้ใช้งาน (Email)
               </label>
               <input
                 value={username}
                 onChange={e => setUsername(e.target.value)}
-                placeholder="กรอกชื่อผู้ใช้งาน"
+                placeholder="example@eurofoodth.com"
                 autoComplete="username"
                 required
                 style={{
-                  width: '100%', padding: '10px 14px', border: `1px solid ${error ? '#fca5a5' : '#e5e7eb'}`,
+                  width: '100%', padding: '11px 14px',
+                  border: `1.5px solid ${error ? '#FCA5A5' : '#E5E7EB'}`,
                   borderRadius: 8, fontSize: 14, fontFamily: "'Sarabun', sans-serif",
-                  outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.15s',
+                  outline: 'none', boxSizing: 'border-box',
+                  color: '#111827', background: '#FAFAFA',
+                  transition: 'border-color 0.15s',
                 }}
+                onFocus={e => { if (!error) e.target.style.borderColor = '#DC2626' }}
+                onBlur={e => { if (!error) e.target.style.borderColor = '#E5E7EB' }}
               />
             </div>
 
@@ -93,25 +176,38 @@ export default function Login() {
                   autoComplete="current-password"
                   required
                   style={{
-                    width: '100%', padding: '10px 40px 10px 14px', border: `1px solid ${error ? '#fca5a5' : '#e5e7eb'}`,
+                    width: '100%', padding: '11px 44px 11px 14px',
+                    border: `1.5px solid ${error ? '#FCA5A5' : '#E5E7EB'}`,
                     borderRadius: 8, fontSize: 14, fontFamily: "'Sarabun', sans-serif",
                     outline: 'none', boxSizing: 'border-box',
+                    color: '#111827', background: '#FAFAFA',
+                    transition: 'border-color 0.15s',
                   }}
+                  onFocus={e => { if (!error) e.target.style.borderColor = '#DC2626' }}
+                  onBlur={e => { if (!error) e.target.style.borderColor = '#E5E7EB' }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass(v => !v)}
-                  style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}
+                  style={{
+                    position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)',
+                    background: 'none', border: 'none', cursor: 'pointer', padding: 4, lineHeight: 0,
+                  }}
                 >
-                  {showPass ? <EyeOff size={16} color="#9ca3af" /> : <Eye size={16} color="#9ca3af" />}
+                  {showPass ? <EyeOff size={16} color="#9CA3AF" /> : <Eye size={16} color="#9CA3AF" />}
                 </button>
               </div>
             </div>
 
             {/* Error */}
             {error && (
-              <div style={{ background: '#fee2e2', border: '1px solid #fca5a5', borderRadius: 8, padding: '10px 14px', fontSize: 13, color: '#b91c1c' }}>
-                {error}
+              <div style={{
+                background: '#FEF2F2', border: '1px solid #FECACA',
+                borderRadius: 8, padding: '10px 14px',
+                fontSize: 13, color: '#B91C1C',
+                display: 'flex', alignItems: 'center', gap: 8,
+              }}>
+                ⚠ {error}
               </div>
             )}
 
@@ -120,11 +216,14 @@ export default function Login() {
               type="submit"
               disabled={loading}
               style={{
-                marginTop: 4, padding: '12px 0', background: loading ? '#6b7280' : '#2d4a2f', color: '#fff',
-                border: 'none', borderRadius: 8, fontSize: 15, fontWeight: 600,
-                fontFamily: "'Sarabun', sans-serif", cursor: loading ? 'default' : 'pointer',
+                marginTop: 4, padding: '13px 0',
+                background: loading ? '#9CA3AF' : '#DC2626',
+                color: '#fff', border: 'none', borderRadius: 8,
+                fontSize: 15, fontWeight: 700,
+                fontFamily: "'Sarabun', sans-serif",
+                cursor: loading ? 'default' : 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                transition: 'background 0.15s',
+                transition: 'background 0.15s', letterSpacing: '0.02em',
               }}
             >
               {loading ? (
@@ -136,8 +235,11 @@ export default function Login() {
           </form>
 
           {/* Demo accounts */}
-          <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid #f3f4f6' }}>
-            <p style={{ fontSize: 11, fontWeight: 600, color: '#9ca3af', letterSpacing: '0.07em', textTransform: 'uppercase', marginBottom: 10 }}>
+          <div style={{ marginTop: 28, paddingTop: 24, borderTop: '1px solid #F3F4F6' }}>
+            <p style={{
+              fontSize: 11, fontWeight: 700, color: '#9CA3AF',
+              letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12,
+            }}>
               Demo Accounts
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -148,28 +250,35 @@ export default function Login() {
                   onClick={() => fillDemo(acc.username, acc.password)}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '10px 14px', background: '#f9fafb', border: '1px solid #e5e7eb',
-                    borderRadius: 8, cursor: 'pointer', textAlign: 'left', fontFamily: "'Sarabun', sans-serif",
-                    transition: 'border-color 0.15s',
+                    padding: '10px 14px',
+                    background: '#F9FAFB',
+                    border: '1.5px solid #E5E7EB',
+                    borderRadius: 8, cursor: 'pointer', textAlign: 'left',
+                    fontFamily: "'Sarabun', sans-serif",
+                    transition: 'border-color 0.15s, background 0.15s',
+                  }}
+                  onMouseEnter={e => {
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = '#DC2626'
+                    ;(e.currentTarget as HTMLButtonElement).style.background = '#FFF5F5'
+                  }}
+                  onMouseLeave={e => {
+                    (e.currentTarget as HTMLButtonElement).style.borderColor = '#E5E7EB'
+                    ;(e.currentTarget as HTMLButtonElement).style.background = '#F9FAFB'
                   }}
                 >
                   <div>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: '#111827' }}>{acc.role}</p>
-                    <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 1 }}>{acc.desc}</p>
+                    <p style={{ fontSize: 13, fontWeight: 700, color: '#111827', margin: 0 }}>{acc.role}</p>
+                    <p style={{ fontSize: 11, color: '#9CA3AF', marginTop: 2 }}>{acc.desc}</p>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <p style={{ fontSize: 12, color: '#6b7280', fontFamily: 'monospace' }}>{acc.username}</p>
-                    <p style={{ fontSize: 12, color: '#9ca3af', fontFamily: 'monospace' }}>{acc.password}</p>
+                    <p style={{ fontSize: 11, color: '#6B7280', fontFamily: 'monospace', margin: 0 }}>{acc.username}</p>
+                    <p style={{ fontSize: 11, color: '#9CA3AF', fontFamily: 'monospace', marginTop: 2 }}>{acc.password}</p>
                   </div>
                 </button>
               ))}
             </div>
           </div>
         </div>
-
-        <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontSize: 11, marginTop: 24 }}>
-          European Food Public Co., Ltd. © 2569 · Internal System
-        </p>
       </div>
     </div>
   )
